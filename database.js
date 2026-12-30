@@ -1,0 +1,3 @@
+const dbReady=new Promise((resolve,reject)=>{const r=indexedDB.open('jsz-local',1);r.onupgradeneeded=()=>{r.result.createObjectStore('settings')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+async function readSetting(key){const db=await dbReady;return new Promise((resolve,reject)=>{const r=db.transaction('settings').objectStore('settings').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function writeSetting(key,value){const db=await dbReady;return new Promise((resolve,reject)=>{const t=db.transaction('settings','readwrite');t.objectStore('settings').put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
